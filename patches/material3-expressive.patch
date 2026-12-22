@@ -1,0 +1,261 @@
+diff --git a/src/stylesheet/common.css b/src/stylesheet/common.css
+index 4d849e4..898724b 100644
+--- a/src/stylesheet/common.css
++++ b/src/stylesheet/common.css
+@@ -1317,3 +1317,144 @@ levelbar trough {
+ calendar:selected {
+   background-color: @theme_selected_bg_color;
+ }
++
++/* Material-inspired panel, scoped to the Phosh shell.
++ * Use Phosh's theme and selected colors, including high-contrast palettes.
++ * Keep the 32px top-panel geometry, input handlers and authentication intact.
++ */
++#top-bar {
++  padding-left: 4px;
++  padding-right: 4px;
++}
++
++#top-bar .material-panel-network,
++#top-bar .material-panel-status,
++#top-bar .phosh-topbar-clock {
++  min-height: 22px;
++  padding-left: 6px;
++  padding-right: 6px;
++  border-radius: 14px;
++  background-color: mix(@phosh_bg_color, @phosh_fg_color, 0.12);
++  color: @phosh_fg_color;
++}
++
++#top-bar .material-panel-network {
++  padding-right: 2px;
++}
++
++#top-bar .phosh-topbar-clock {
++  font-size: 15px;
++  font-weight: bold;
++}
++
++phosh-top-panel .phosh-clock-box {
++  padding: 10px 14px 8px;
++}
++
++phosh-top-panel .phosh-clock-box .phosh-topbar-clock {
++  font-size: 28px;
++  font-weight: bold;
++}
++
++phosh-top-panel .phosh-clock-box .phosh-topbar-date {
++  font-size: 13px;
++}
++
++phosh-top-panel .phosh-topbar-button {
++  min-height: 34px;
++  min-width: 34px;
++  padding: 0;
++  border-radius: 16px;
++  background-color: mix(@phosh_button_bg_color, @theme_selected_bg_color, 0.10);
++}
++
++.phosh-settings-menu {
++  border-bottom-left-radius: 22px;
++  border-bottom-right-radius: 22px;
++}
++
++.phosh-settings-menu phosh-quick-setting {
++  border-radius: 24px;
++  background-color: mix(@phosh_button_bg_color, @theme_selected_bg_color, 0.10);
++  transition: background-color 160ms ease, border-radius 160ms ease;
++}
++
++.phosh-settings-menu phosh-quick-setting:checked {
++  border-radius: 14px;
++  background-color: @theme_selected_bg_color;
++  color: @theme_selected_fg_color;
++}
++
++.phosh-settings-menu phosh-quick-setting:disabled {
++  background-color: @phosh_button_bg_color;
++}
++
++.phosh-settings-menu phosh-quick-setting button {
++  min-height: 28px;
++  padding: 7px 10px;
++  transition: background-color 160ms ease, border-radius 160ms ease;
++}
++
++.phosh-settings-menu phosh-quick-setting button:first-child {
++  border-radius: 24px 0 0 24px;
++}
++
++.phosh-settings-menu phosh-quick-setting button:only-child {
++  border-radius: 24px;
++}
++
++.phosh-settings-menu phosh-quick-setting button:last-child:not(:only-child) {
++  border-radius: 0 24px 24px 0;
++}
++
++.phosh-settings-menu phosh-quick-setting:checked button:first-child {
++  border-radius: 14px 0 0 14px;
++}
++
++.phosh-settings-menu phosh-quick-setting:checked button:only-child {
++  border-radius: 14px;
++}
++
++.phosh-settings-menu phosh-quick-setting:checked button:last-child:not(:only-child) {
++  border-radius: 0 14px 14px 0;
++}
++
++.phosh-settings-menu phosh-quick-setting separator {
++  background-color: alpha(@phosh_fg_color, 0.20);
++}
++
++.phosh-settings-menu phosh-quick-setting:checked separator {
++  background-color: alpha(@theme_selected_fg_color, 0.25);
++}
++
++.phosh-settings-menu .material-panel-sliders {
++  border-radius: 22px;
++  padding: 8px;
++  background-color: mix(@phosh_button_bg_color, @theme_selected_bg_color, 0.06);
++}
++
++.phosh-settings-menu .material-panel-sliders scale trough {
++  min-height: 14px;
++  padding: 0;
++  border-radius: 10px;
++  background-color: alpha(@phosh_fg_color, 0.20);
++}
++
++.phosh-settings-menu .material-panel-sliders scale trough > highlight {
++  min-height: 14px;
++  padding: 0;
++  border-radius: 10px;
++  background-color: @theme_selected_bg_color;
++}
++
++.phosh-settings-menu .material-panel-sliders scale trough slider {
++  min-height: 20px;
++  min-width: 8px;
++  border-radius: 5px;
++  background-color: @phosh_fg_color;
++  border-color: @phosh_fg_color;
++}
++
++.phosh-settings-menu .material-panel-sliders .phosh-gear-button {
++  border-radius: 14px;
++}
+diff --git a/src/ui/quick-settings.ui b/src/ui/quick-settings.ui
+index 3427915..8004ced 100644
+--- a/src/ui/quick-settings.ui
++++ b/src/ui/quick-settings.ui
+@@ -6,7 +6,7 @@
+     <child>
+       <object class="PhoshQuickSettingsBox" id="box">
+         <property name="visible">1</property>
+-        <property name="spacing">6</property>
++        <property name="spacing">8</property>
+         <child>
+           <object class="PhoshQuickSetting">
+             <property name="visible">1</property>
+diff --git a/src/ui/settings.ui b/src/ui/settings.ui
+index 70725dd..c9c2d7f 100644
+--- a/src/ui/settings.ui
++++ b/src/ui/settings.ui
+@@ -32,8 +32,12 @@
+                           <object class="GtkBox" id="box_sliders">
+                             <property name="visible">1</property>
+                             <property name="orientation">vertical</property>
+-                            <property name="margin-top">6</property>
+-                            <property name="margin-bottom">6</property>
++                            <property name="margin-top">4</property>
++                            <property name="margin-bottom">10</property>
++                            <property name="spacing">6</property>
++                            <style>
++                              <class name="material-panel-sliders"/>
++                            </style>
+                             <child>
+                               <object class="PhoshBrightnessSettings" id="brightness_settings"/>
+                             </child>
+diff --git a/src/ui/top-panel.ui b/src/ui/top-panel.ui
+index cd89b59..c100617 100644
+--- a/src/ui/top-panel.ui
++++ b/src/ui/top-panel.ui
+@@ -221,6 +221,10 @@
+                     <child>
+                       <object class="GtkBox" id="box_network">
+                         <property name="visible">1</property>
++                        <property name="valign">center</property>
++                        <style>
++                          <class name="material-panel-network"/>
++                        </style>
+                         <child>
+                           <object class="PhoshRevealer">
+                             <property name="visible">1</property>
+@@ -269,7 +273,8 @@
+                     <child type="center">
+                       <object class="GtkLabel" id="lbl_clock">
+                         <property name="visible">1</property>
+-                        <property name="margin-top">2</property>
++                        <property name="valign">center</property>
++                        <property name="margin-top">0</property>
+                         <property name="label">00:00</property>
+                         <style>
+                           <class name="phosh-topbar-clock"/>
+@@ -279,13 +284,15 @@
+                     <child>
+                       <object class="GtkBox" id="box_indicators">
+                         <property name="visible">1</property>
++                        <property name="valign">center</property>
+                         <style>
+                           <class name="indicators"/>
++                          <class name="material-panel-status"/>
+                         </style>
+                         <child>
+                           <object class="PhoshStatusIconsBox" id="status_icons_box">
+                             <property name="visible">1</property>
+-                            <property name="spacing">8</property>
++                            <property name="spacing">5</property>
+                             <property name="align">end</property>
+                             <child>
+                               <object class="GtkLabel" id="lbl_lang">
+@@ -398,7 +405,7 @@
+     </child>
+   </template>
+   <object class="PhoshWWanInfo" id="wwaninfo">
+-    <property name="margin-end">8</property>
++    <property name="margin-end">4</property>
+     <property name="pixel-size">16</property>
+     <property name="show-detail">1</property>
+     <style>
+@@ -407,23 +414,23 @@
+   </object>
+   <object class="PhoshWifiInfo" id="wifiinfo">
+     <property name="pixel-size">16</property>
+-    <property name="margin-end">8</property>
++    <property name="margin-end">4</property>
+   </object>
+   <object class="PhoshBtInfo" id="btinfo">
+     <property name="pixel-size">16</property>
+-    <property name="margin-end">8</property>
++    <property name="margin-end">4</property>
+   </object>
+   <object class="PhoshVpnInfo" id="vpn_info">
+     <property name="pixel-size">16</property>
+-    <property name="margin-end">8</property>
++    <property name="margin-end">4</property>
+   </object>
+   <object class="PhoshConnectivityInfo" id="connectivity_info">
+     <property name="pixel-size">16</property>
+-    <property name="margin-end">8</property>
++    <property name="margin-end">4</property>
+   </object>
+   <object class="PhoshDockedInfo" id="docked_info">
+     <property name="pixel-size">16</property>
+-    <property name="margin-end">8</property>
++    <property name="margin-end">4</property>
+   </object>
+   <object class="PhoshHksInfo" id="hks_info_mic">
+     <property name="device-type">mic</property>

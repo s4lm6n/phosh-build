@@ -34,6 +34,23 @@ prepare)
     git -c user.name='Phosh ARM64 CI' -c user.email='ci@example.invalid' am "$patch"
     test "$(git rev-list --count "$base..HEAD")" = 5
     git log --oneline "$base..HEAD"
+    case "${PANEL_STYLE:-material}" in
+        material)
+            git apply --check "$repo/patches/material3-expressive.patch"
+            git apply "$repo/patches/material3-expressive.patch"
+            git diff --check
+            grep -q 'material-panel-network' src/ui/top-panel.ui
+            grep -q 'material-panel-sliders' src/stylesheet/common.css
+            style_suffix=".material3"
+            ;;
+        stock)
+            style_suffix=""
+            ;;
+        *)
+            echo "Unknown panel style: ${PANEL_STYLE}" >&2
+            exit 1
+            ;;
+    esac
     git submodule update --init --recursive
     grep -q '^Package: phosh-fingerprint$' debian/control
     grep -q '^usr/libexec/phosh-fingerprint-worker$' debian/phosh-fingerprint.install
@@ -50,8 +67,8 @@ PY
     # Retain the base version while distinguishing the CI packages.
     old_version="$(dpkg-parsechangelog -SVersion)"
     DEBFULLNAME='Phosh ARM64 CI' DEBEMAIL='ci@example.invalid' \
-        dch --distribution unstable --newversion "${old_version}+fingerprint${GITHUB_RUN_NUMBER:-1}" \
-        'Build Phosh with the fingerprint unlock patch series.'
+        dch --distribution unstable --newversion "${old_version}+fingerprint${GITHUB_RUN_NUMBER:-1}${style_suffix}" \
+        "Build Phosh with fingerprint unlock and ${PANEL_STYLE:-material} panel style."
     ;;
 build)
     cd "$work"
