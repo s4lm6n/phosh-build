@@ -1,77 +1,27 @@
-name: Build Phosh ARM64
-
+name: Inspect Phosh panel sources
 on:
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build.yml'
-      - 'scripts/**'
-      - 'patches/**'
-  workflow_dispatch:
-    inputs:
-      source_ref:
-        description: 'Upstream base ref (empty = parent of fingerprint patch 1)'
-        required: false
-        type: string
-        default: ''
-      skip_tests:
-        description: 'Skip upstream tests (only for troubleshooting)'
-        type: boolean
-        default: false
-
+    branches: [material3]
 permissions:
   contents: read
-
 jobs:
-  build:
+  inspect:
     runs-on: ubuntu-24.04-arm
-    container:
-      image: debian:sid
-    timeout-minutes: 90
-    defaults:
-      run:
-        shell: bash
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      SOURCE_REF: ${{ inputs.source_ref || '' }}
-      SKIP_TESTS: ${{ inputs.skip_tests || false }}
     steps:
-      - name: Install build tools
+      - name: Inspect source at known compatible base
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            ca-certificates git build-essential devscripts equivs fakeroot \
-            cargo rustc libpam0g-dev pkg-config libclang-dev python3 locales
-          test "$(dpkg --print-architecture)" = arm64
-
-      - name: Generate locales for screenshot tests
-        run: |
-          for lang in ar_AE de_DE ja_JP uk_UA; do
-            localedef -i "$lang" -f UTF-8 "$lang.UTF-8"
-            test "$(LC_ALL="$lang.UTF-8" locale charmap)" = UTF-8
+          git init source
+          cd source
+          git fetch --depth=1 https://gitlab.gnome.org/World/Phosh/phosh.git 28e9e5433587c215d6dafe3c1d88a2eff8616a00
+          git checkout --detach FETCH_HEAD
+          git ls-files | grep -E '(^data/.*(css|scss|sass)|^src/.*(top-panel|quick-setting|settings|batteryinfo|status-icon).*|^tests/.*screenshot)' || true
+          for f in $(git ls-files | grep -E '(^data/.*\.(scss|sass|css)$|^src/.*(top-panel|quick-setting|settings)\.ui$)'); do
+            echo "=== FILE: $f ==="
+            cat "$f"
+            echo "=== END FILE ==="
           done
-          locale -a
-
-      - uses: actions/checkout@v4
-
-      - name: Fetch upstream and apply fingerprint patches
-        run: bash scripts/build.sh prepare
-
-      - name: Install Phosh build dependencies
-        run: |
-          cd "$RUNNER_TEMP/phosh"
-          mk-build-deps --install --remove \
-            --tool 'apt-get -y --no-install-recommends' debian/control
-          dpkg-checkbuilddeps
-
-      - name: Build Debian packages
-        run: bash scripts/build.sh build
-
-      - name: Verify and collect ARM64 packages
-        run: bash scripts/build.sh collect
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: phosh-fingerprint-arm64
-          path: artifacts/
-          if-no-files-found: error
+          for f in src/top-panel.c src/quick-setting.c src/settings.c; do
+            echo "=== FILE: $f ==="
+            grep -nE 'css_name|style_context|add_class|remove_class|bind_template|class_init|set_state|set_active|notify::|height_request|height-request' "$f" || true
+            echo "=== END FILE ==="
+          done
