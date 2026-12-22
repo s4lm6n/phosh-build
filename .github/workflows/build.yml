@@ -14,14 +14,14 @@ jobs:
           cd source
           git fetch --depth=1 https://gitlab.gnome.org/World/Phosh/phosh.git 28e9e5433587c215d6dafe3c1d88a2eff8616a00
           git checkout --detach FETCH_HEAD
-          git ls-files | grep -E '(^data/.*(css|scss|sass)|^src/.*(top-panel|quick-setting|settings|batteryinfo|status-icon).*|^tests/.*screenshot)' || true
-          for f in $(git ls-files | grep -E '(^data/.*\.(scss|sass|css)$|^src/.*(top-panel|quick-setting|settings)\.ui$)'); do
+          git ls-files | grep -Ei 'style|theme|css|scss|sass|gresource' || true
+          for f in $(git ls-files | grep -E '(\.(scss|sass|css)$)'); do
             echo "=== FILE: $f ==="
             cat "$f"
             echo "=== END FILE ==="
           done
-          for f in src/top-panel.c src/quick-setting.c src/settings.c; do
+          for f in src/top-panel.c src/style-manager.c src/quick-settings-box.c; do
             echo "=== FILE: $f ==="
-            grep -nE 'css_name|style_context|add_class|remove_class|bind_template|class_init|set_state|set_active|notify::|height_request|height-request' "$f" || true
+            grep -nE 'css|stylesheet|theme|provider|height|columns|spacing' "$f" || true
             echo "=== END FILE ==="
           done
