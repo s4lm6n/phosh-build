@@ -41,8 +41,16 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ca-certificates git build-essential devscripts equivs fakeroot \
-            cargo rustc libpam0g-dev pkg-config libclang-dev python3
+            cargo rustc libpam0g-dev pkg-config libclang-dev python3 locales
           test "$(dpkg --print-architecture)" = arm64
+
+      - name: Generate locales for screenshot tests
+        run: |
+          for lang in ar_AE de_DE ja_JP uk_UA; do
+            localedef -i "$lang" -f UTF-8 "$lang.UTF-8"
+            test "$(LC_ALL="$lang.UTF-8" locale charmap)" = UTF-8
+          done
+          locale -a
 
       - uses: actions/checkout@v4
 
