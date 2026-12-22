@@ -1,0 +1,69 @@
+name: Build Phosh ARM64
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'scripts/**'
+      - 'patches/**'
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 'Upstream base ref (empty = parent of fingerprint patch 1)'
+        required: false
+        type: string
+        default: ''
+      skip_tests:
+        description: 'Skip upstream tests (only for troubleshooting)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: debian:sid
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      SOURCE_REF: ${{ inputs.source_ref || '' }}
+      SKIP_TESTS: ${{ inputs.skip_tests || false }}
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git build-essential devscripts equivs fakeroot \
+            cargo rustc libpam0g-dev pkg-config libclang-dev python3
+          test "$(dpkg --print-architecture)" = arm64
+
+      - uses: actions/checkout@v4
+
+      - name: Fetch upstream and apply fingerprint patches
+        run: bash scripts/build.sh prepare
+
+      - name: Install Phosh build dependencies
+        run: |
+          cd "$RUNNER_TEMP/phosh"
+          mk-build-deps --install --remove \
+            --tool 'apt-get -y --no-install-recommends' debian/control
+          dpkg-checkbuilddeps
+
+      - name: Build Debian packages
+        run: bash scripts/build.sh build
+
+      - name: Verify and collect ARM64 packages
+        run: bash scripts/build.sh collect
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phosh-fingerprint-arm64
+          path: artifacts/
+          if-no-files-found: error
